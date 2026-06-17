@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Check, ShoppingBag } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { formatPrice, products } from "@/lib/products";
+import { useCart } from "@/hooks/useCart";
 
 export const Route = createFileRoute("/producto/$id")({
   loader: ({ params }) => {
@@ -35,8 +36,17 @@ export const Route = createFileRoute("/producto/$id")({
 
 function ProductoDetalle() {
   const { product } = Route.useLoaderData();
+  const { addItem } = useCart();
   const [size, setSize] = useState<number | null>(null);
+  const [added, setAdded] = useState(false);
   const hasSizes = product.sizes.length > 0 && product.sizes[0] !== 0;
+
+  const handleAddToCart = () => {
+    if (hasSizes && !size) return;
+    addItem(product, size ?? undefined);
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2500);
+  };
 
   return (
     <div className="min-h-screen bg-white text-black">
@@ -101,11 +111,33 @@ function ProductoDetalle() {
             )}
 
             <button
+              onClick={handleAddToCart}
               disabled={hasSizes && !size}
-              className="mt-8 w-full bg-black text-white py-4 text-xs font-bold tracking-widest disabled:bg-neutral-300 disabled:cursor-not-allowed hover:bg-neutral-800"
+              className={`mt-8 w-full py-4 text-xs font-bold tracking-widest transition-all flex items-center justify-center gap-2 ${
+                added
+                  ? "bg-neutral-800 text-white"
+                  : "bg-black text-white hover:bg-neutral-800 disabled:bg-neutral-300 disabled:cursor-not-allowed"
+              }`}
             >
-              AGREGAR AL CARRITO
+              {added ? (
+                <>
+                  <Check className="w-4 h-4" /> AGREGADO AL CARRITO
+                </>
+              ) : (
+                <>
+                  <ShoppingBag className="w-4 h-4" /> AGREGAR AL CARRITO
+                </>
+              )}
             </button>
+
+            {added && (
+              <Link
+                to="/checkout"
+                className="mt-3 w-full border border-black py-4 text-xs font-bold tracking-widest hover:bg-black hover:text-white transition-colors flex items-center justify-center"
+              >
+                IR AL CHECKOUT →
+              </Link>
+            )}
 
             <div className="mt-12">
               <h3 className="text-xs font-bold tracking-widest mb-3">DESCRIPCIÓN</h3>
